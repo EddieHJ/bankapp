@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>银行账户管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+        }
+        .tab-active {
+            background-color: #4f46e5;
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .tab-inactive {
+            background-color: white;
+            color: #6b7280;
+        }
+        .tab-inactive:hover {
+            background-color: #f9fafb;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="max-w-6xl mx-auto p-4">
+        <!-- 标题 -->
+        <div class="text-center mb-8">
+            <div class="flex items-center justify-center gap-3 mb-2">
+                <svg class="w-10 h-10 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                </svg>
+                <h1 class="text-4xl font-bold text-gray-800">银行账户管理系统</h1>
+            </div>
+            <p class="text-gray-600">账户管理、转账、余额操作一站式服务</p>
+        </div>
+
+        <!-- 消息提示 -->
+        <div id="message" class="mb-6 p-4 rounded-lg hidden"></div>
+
+        <!-- 标签页导航 -->
+        <div class="flex gap-2 mb-6 overflow-x-auto">
+            <button onclick="switchTab('accounts')" id="tab-accounts" class="tab-active flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                </svg>
+                账户管理
+            </button>
+            <button onclick="switchTab('transfer')" id="tab-transfer" class="tab-inactive flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                </svg>
+                转账
+            </button>
+            <button onclick="switchTab('balance')" id="tab-balance" class="tab-inactive flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                余额操作
+            </button>
+        </div>
+
+        <!-- 账户管理标签页 -->
+        <div id="content-accounts" class="tab-content">
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- 创建账户 -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        创建新账户
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">账户所有者</label>
+                            <input type="text" id="new-owner" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">初始余额</label>
+                            <input type="number" step="0.01" id="new-balance" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        </div>
+                        <button onclick="createAccount()" class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors">
+                            创建账户
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 查询账户 -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        查询账户
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">账户ID</label>
+                            <input type="number" id="query-id" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        </div>
+                        <button onclick="queryAccount()" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            查询
+                        </button>
+                    </div>
+
+                    <div id="query-result" class="mt-4 hidden">
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <h3 class="font-semibold text-gray-800 mb-2">账户信息</h3>
+                            <p class="text-sm text-gray-600">ID: <span id="result-id"></span></p>
+                            <p class="text-sm text-gray-600">所有者: <span id="result-owner"></span></p>
+                            <p class="text-sm text-gray-600">余额: ¥<span id="result-balance"></span></p>
+                            <button onclick="deleteAccount()" class="mt-3 w-full bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition-colors flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                                删除此账户
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 更新账户名称 -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        更新账户名称
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">账户ID</label>
+                            <input type="number" id="edit-id" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">新名称</label>
+                            <input type="text" id="edit-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        </div>
+                        <button onclick="updateAccountName()" class="w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                            更新名称
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 转账标签页 -->
+        <div id="content-transfer" class="tab-content hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6 max-w-2xl mx-auto">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                    </svg>
+                    账户转账
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">转出账户ID</label>
+                        <input type="number" id="transfer-from" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">转入账户ID</label>
+                        <input type="number" id="transfer-to" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">转账金额</label>
+                        <input type="number" step="0.01" id="transfer-amount" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <button onclick="transfer()" class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition-colors font-medium">
+                        确认转账
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 余额操作标签页 -->
+        <div id="content-balance" class="tab-content hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6 max-w-2xl mx-auto">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    余额操作
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">账户ID</label>
+                        <input type="number" id="balance-id" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">操作类型</label>
+                        <select id="balance-action" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                            <option value="deposit">存款 (Deposit)</option>
+                            <option value="withdraw">取款 (Withdraw)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">金额</label>
+                        <input type="number" step="0.01" id="balance-amount" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <button onclick="updateBalance()" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors font-medium">
+                        确认操作
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 修改为您的后端地址
+        const API_BASE_URL = 'http://localhost:8000';
+        let currentAccountId = null;
+
+        // 显示消息
+        function showMessage(type, text) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = `mb-6 p-4 rounded-lg ${type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+            messageDiv.textContent = text;
+            messageDiv.classList.remove('hidden');
+            setTimeout(() => {
+                messageDiv.classList.add('hidden');
+            }, 3000);
+        }
+
+        // 切换标签页
+        function switchTab(tab) {
+            // 隐藏所有内容
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // 显示选中的内容
+            document.getElementById('content-' + tab).classList.remove('hidden');
+
+            // 更新标签样式
+            document.querySelectorAll('[id^="tab-"]').forEach(el => {
+                el.className = el.className.replace('tab-active', 'tab-inactive');
+            });
+            document.getElementById('tab-' + tab).className = document.getElementById('tab-' + tab).className.replace('tab-inactive', 'tab-active');
+        }
+
+        // 创建账户
+        async function createAccount() {
+            const owner = document.getElementById('new-owner').value;
+            const balance = document.getElementById('new-balance').value;
+
+            if (!owner || !balance) {
+                showMessage('error', '请填写所有字段');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/account/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        "Account Name": owner,
+                        "Balance": parseFloat(balance)
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail);
+                }
+
+                const data = await response.json();
+                showMessage('success', `账户创建成功！ID: ${data.id}`);
+                document.getElementById('new-owner').value = '';
+                document.getElementById('new-balance').value = '';
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        // 查询账户
+        async function queryAccount() {
+            const id = document.getElementById('query-id').value;
+
+            if (!id) {
+                showMessage('error', '请输入账户ID');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/account/${id}`);
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail);
+                }
+
+                const data = await response.json();
+                currentAccountId = data.id;
+                document.getElementById('result-id').textContent = data.id;
+                document.getElementById('result-owner').textContent = data.owner;
+                document.getElementById('result-balance').textContent = data.balance.toFixed(2);
+                document.getElementById('query-result').classList.remove('hidden');
+                showMessage('success', '查询成功！');
+            } catch (error) {
+                showMessage('error', error.message);
+                document.getElementById('query-result').classList.add('hidden');
+            }
+        }
+
+        // 删除账户
+        async function deleteAccount() {
+            if (!currentAccountId) return;
+
+            if (!confirm('确定要删除这个账户吗？')) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/account/${currentAccountId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail);
+                }
+
+                const data = await response.json();
+                showMessage('success', data.message);
+                document.getElementById('query-result').classList.add('hidden');
+                document.getElementById('query-id').value = '';
+                currentAccountId = null;
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        // 更新账户名称
+        async function updateAccountName() {
+            const id = document.getElementById('edit-id').value;
+            const newName = document.getElementById('edit-name').value;
+
+            if (!id || !newName) {
+                showMessage('error', '请填写所有字段');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/account/${id}?new_name=${encodeURIComponent(newName)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail);
+                }
+
+                showMessage('success', '账户名称更新成功！');
+                document.getElementById('edit-id').value = '';
+                document.getElementById('edit-name').value = '';
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        // 转账
+        async function transfer() {
+            const fromId = document.getElementById('transfer-from').value;
+            const toId = document.getElementById('transfer-to').value;
+            const amount = document.getElementById('transfer-amount').value;
+
+            if (!fromId || !toId || !amount) {
+                showMessage('error', '请填写所有字段');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/transfer/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        from_account_id: parseInt(fromId),
+                        to_account_id: parseInt(toId),
+                        amount: parseFloat(amount)
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail);
+                }
+
+                const data = await response.json();
+                showMessage('success', data.message);
+                document.getElementById('transfer-from').value = '';
+                document.getElementById('transfer-to').value = '';
+                document.getElementById('transfer-amount').value = '';
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        // 更新余额
+        async function updateBalance() {
+            const id = document.getElementById('balance-id').value;
+            const amount = document.getElementById('balance-amount').value;
+            const action = document.getElementById('balance-action').value;
+
+            if (!id || !amount) {
+                showMessage('error', '请填写所有字段');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/account/balance`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: parseInt(id),
+                        amount: parseFloat(amount),
+                        action: action
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail);
+                }
+
+                const data = await response.json();
+                showMessage('success', data.message);
+                document.getElementById('balance-id').value = '';
+                document.getElementById('balance-amount').value = '';
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+    </script>
+</body>
+</html>

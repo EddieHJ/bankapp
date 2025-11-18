@@ -1,0 +1,9 @@
+# 忽略编译缓存
+*.pyc
+__pycache__/
+
+# pip editable 安装生成的 egg-info
+*.egg-info/
+
+# 数据库或临时文件
+*.log
