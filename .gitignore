@@ -7,3 +7,6 @@ __pycache__/
 
 # 数据库或临时文件
 *.log
+
+# 我的一些测试py不加入git
+ai_test.py
