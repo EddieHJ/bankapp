@@ -8,5 +8,8 @@ __pycache__/
 # 数据库或临时文件
 *.log
 
-# 我的一些测试py不加入git
-ai_test.py
+# 忽略所有 ai_test 开头的 Python 文件
+ai_test*.py
+
+# 暂时不加auth feature
+src/bank_app/auth/
